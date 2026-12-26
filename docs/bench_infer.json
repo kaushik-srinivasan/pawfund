@@ -1,0 +1,11 @@
+{
+ "n": 1000,
+ "node": "v24.18.0",
+ "trees": 500,
+ "model_json_parse_ms": 3.6,
+ "predict_full_ms_per_1000": 26.8,
+ "evalModel_ms_per_1000": 21.5,
+ "whatif_top3_ms_per_100": 5.2,
+ "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+ "note": "median of 5 runs, node, no GPU; browsers are similar order of magnitude (not measured here)"
+}

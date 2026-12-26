@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- PawFund demo. MIT License - Copyright (c) 2026 Kaushik Srinivasan. See LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>PawFund demo - Give</title>
+<meta name="description" content="Pool small simulated gifts so high-need, low-attention pets get funded. Fictional pets, simulated payments.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<noscript><div class="noscript">This demo needs JavaScript (everything runs in your browser; nothing is sent anywhere). Please enable JavaScript.</div></noscript>
+<header class="site"><div class="wrap">
+  <a class="logo" href="index.html">PawFund <span class="muted small">demo</span></a>
+  <nav class="main" aria-label="Main">
+    <a href="index.html" data-i18n="nav_add">Add a pet</a>
+    <a href="give.html" aria-current="page" data-i18n="nav_give">Give</a>
+    <a href="widget-demo.html" data-i18n="nav_widget">Widget</a>
+  </nav>
+  <div class="lang"><label for="lang" data-i18n="lang">Language</label>
+    <select id="lang"><option value="en">English</option><option value="ms">Bahasa Melayu (key labels)</option></select></div>
+</div></header>
+
+<main id="main" class="wrap">
+  <h1 data-i18n="h_give">Give towards a pet's care</h1>
+  <p class="lede">Small gifts (RM3, RM5, RM10 or your own amount) go partly to the pet you choose and partly to a shared pool for pets whose need is high but whom few people are looking at. Pets are ranked by how much funding they still need.</p>
+  <div class="banner sim" role="note" data-i18n="simulated">SIMULATED - no money moves, no payment processor, the pets are fictional</div>
+
+  <section class="card" aria-labelledby="pol_h">
+    <h2 id="pol_h">Your session</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label for="named">Share to the named pet: <b id="named_v">70%</b> (rest goes to the shared pool)</label>
+        <input id="named" type="range" min="50" max="100" step="5" value="70" aria-describedby="named_help">
+        <div class="help" id="named_help">Default 70 / 30. The pool is split among high-need, low-attention pets in proportion to what each still needs.</div></div>
+      <div class="field"><label for="perday">Care cost per day (ASSUMPTION)</label>
+        <input id="perday" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e_perday">
+        <div class="err" id="e_perday" aria-live="polite"></div>
+        <div class="help">Used to turn expected extra care-days into a funding gap. Shared with the Add-a-pet page.</div></div>
+    </div>
+    <div class="row"><button type="button" class="danger" id="reset" data-i18n="reset_demo">Reset demo</button><span class="small muted" id="reset_note" role="status"></span></div>
+  </section>
+
+  <div class="toolbar">
+    <div><label for="q">Search</label><input id="q" type="search" placeholder="name or shelter" autocomplete="off"></div>
+    <div><label for="sp">Show</label><select id="sp"><option value="">Dogs and cats</option><option value="dog">Dogs</option><option value="cat">Cats</option></select></div>
+    <div><label for="sortby">Sort by</label><select id="sortby"><option value="rem">Largest remaining gap</option><option value="need">Highest need score</option><option value="views">Fewest views (synthetic)</option></select></div>
+  </div>
+  <div id="list" class="petlist" aria-live="polite"><p class="muted">Loading pets...</p></div>
+
+  <section class="card" id="ledgercard" aria-labelledby="led_h" style="margin-top:16px">
+    <h2 id="led_h">Simulated ledger (this browser only)</h2>
+    <div id="ledger"></div>
+  </section>
+
+  <section class="card" id="safeguards" aria-labelledby="sg_h">
+    <h2 id="sg_h" data-i18n="safeguards">Abuse safeguards</h2>
+    <p>Fundraising widgets attract bots (card testing, fake gifts to inflate a pet's total, scripted floods). These five layers all run in this demo, simulated in your browser. <b>Honest limit:</b> code that runs in a page can be bypassed by a determined attacker, which is why the real design repeats the same checks in a small serverless Worker (rate limits and a used-token store in a key-value store, plus a human-check widget). That Worker design is <b>documented, not deployed</b>, in this project's design notes.</p>
+    <div class="tscroll"><table class="t">
+      <tr><th>Safeguard</th><th>What it does here</th><th>Limit</th></tr>
+      <tr><td>Honeypot field</td><td>A hidden "website" input that people never see. Bots that fill every field are rejected before anything else is charged.</td><td>Any non-empty value</td></tr>
+      <tr><td>Per-session rate limit</td><td>Counts accepted gifts in a sliding window kept in this tab's session storage.</td><td>5 gifts / 10 min</td></tr>
+      <tr><td>Proof-of-work token</td><td>Each gift needs a nonce so that SHA-256(challenge#nonce) starts with 16 zero bits (about 65,000 hashes, a fraction of a second for one person, costly in bulk). The challenge is bound to pet, amount and time (5 min).</td><td>16 bits</td></tr>
+      <tr><td>Replayed-token rejection</td><td>Every accepted token hash is remembered; reusing it is refused.</td><td>1 use</td></tr>
+      <tr><td>Per-pet velocity cap</td><td>Limits gifts to one pet from all sessions in a window, to blunt a botnet pushing one pet's total.</td><td>8 gifts / 10 min / pet</td></tr>
+    </table></div>
+    <p id="sg_live" class="small" aria-live="polite"></p>
+    <div id="sg_log" class="small"></div>
+    <p class="small muted">Test hooks for judges: add <code>?demo=abuse</code> to the address (or press the button) to show a panel that fires simulated attacks at an isolated sandbox and shows each safeguard blocking them.
+      <button type="button" class="secondary" id="showabuse" style="min-height:36px;padding:4px 10px">Show abuse test panel</button></p>
+    <div id="abuse" hidden>
+      <h3>Abuse test panel (sandbox: does not touch your ledger)</h3>
+      <div class="chips" id="abuse_btns"></div>
+      <div id="abuse_out" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg_h"><div id="dlg_body"></div></dialog>
+
+<footer class="site"><div class="wrap">
+  <p>Demo with fictional pets and simulated payments. Model trained on PetFinder.my Adoption Prediction data (Kaggle); no competition data or photos are included.</p>
+  <p>Code released under the <a href="LICENSE">MIT licence</a>. This demo is not affiliated with PetFinder.my.</p>
+</div></footer>
+<script src="engine.js"></script>
+<script src="common.js"></script>
+<script src="give.js"></script>
+</body>
+</html>

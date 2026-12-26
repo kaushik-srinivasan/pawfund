@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- PawFund demo. MIT License - Copyright (c) 2026 Kaushik Srinivasan. See LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Tails &amp; Homes - fictional listing page with the PawFund widget</title>
+<style>
+  /* This page is a made-up host site ("Tails & Homes") with its own design, to show the widget embedded in a listing page.
+     It is not a copy of, and does not call, any real adoption site. */
+  body{margin:0;font:16px/1.55 Georgia,"Times New Roman",serif;background:#f3efe6;color:#2b2a26}
+  .bar{background:#3b2f63;color:#fff;padding:12px 16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+  .bar b{font-size:1.25rem;letter-spacing:.04em}.bar a{color:#e6dfff;text-decoration:none}.bar a:hover{text-decoration:underline}
+  .pg{max-width:1000px;margin:0 auto;padding:16px}
+  .crumbs{font-size:.85rem;color:#6d675a}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px}
+  @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+  .panel{background:#fff;border:1px solid #d9d2c1;padding:16px;margin-bottom:16px}
+  h1{font-size:1.9rem;margin:6px 0 2px}h2{font-size:1.15rem;margin:0 0 8px}
+  dl.facts{display:grid;grid-template-columns:8em 1fr;gap:4px 10px;margin:0}dl.facts dt{color:#6d675a}dl.facts dd{margin:0}
+  .fake{display:inline-block;background:#3b2f63;color:#fff;padding:10px 18px;border-radius:4px;text-decoration:none;font-family:system-ui,sans-serif}
+  .note{font:14px/1.4 system-ui,sans-serif;background:#fff4c2;border:1px solid #c9a400;padding:8px 12px;margin:12px 0;color:#4a3c00}
+  .noscript{background:#fde8ec;color:#a11d33;padding:12px;text-align:center;font:700 15px system-ui,sans-serif}
+  footer{max-width:1000px;margin:20px auto;padding:12px 16px;font:14px/1.45 system-ui,sans-serif;color:#554f43;border-top:1px solid #d9d2c1}
+  footer a{color:#3b2f63}
+</style>
+</head>
+<body>
+<noscript><div class="noscript">The PawFund widget needs JavaScript. The rest of this fictional page works without it.</div></noscript>
+<div class="bar"><b>Tails &amp; Homes</b><a href="#">Dogs</a><a href="#">Cats</a><a href="#">Shelters</a><a href="index.html">PawFund: add a pet</a><a href="give.html">PawFund: give</a></div>
+<div class="pg">
+  <div class="note"><b>Widget demo page.</b> "Tails &amp; Homes" is an invented listing site with its own look, used only to show how the one-line PawFund widget embeds in somebody else's page. The pets are fictional and gifts are simulated.</div>
+  <div class="crumbs">Home / Cats / Awan</div>
+  <div class="cols">
+    <main>
+      <div class="panel">
+        <h1>Awan</h1>
+        <p><i>Fictional listing</i></p>
+        <p>Awan is a quiet cat who watches the world from the window. Gentle with hands, a little shy with new visitors, and looking for a calm home where patience is on the menu.</p>
+        <dl class="facts"><dt>Type</dt><dd>Cat</dd><dt>Listed by</dt><dd>An independent rescuer (fictional)</dd><dt>Status</dt><dd>Available</dd></dl>
+        <p><a class="fake" href="#" onclick="return false">Enquire about adopting (demo, does nothing)</a></p>
+      </div>
+      <div class="panel">
+        <h2>How the widget is added</h2>
+        <p>The listing site pastes one line where the card should appear:</p>
+        <pre style="white-space:pre-wrap;background:#f3efe6;padding:8px;font-size:.85rem">&lt;script src="widget.js" data-pet="fic-24" data-base=""&gt;&lt;/script&gt;</pre>
+        <p class="note">It draws inside a Shadow DOM, so this page's styles cannot break it. It loads only files from the PawFund demo folder and contacts no third party.</p>
+      </div>
+    </main>
+    <aside>
+      <div class="panel"><h2>Help with Awan's care</h2><script src="widget.js" data-pet="fic-24" data-base=""></script></div>
+      <div class="panel"><h2>Other pets who need a hand</h2>
+        <script src="widget.js" data-pet="fic-11" data-base=""></script>
+        <div style="height:12px"></div>
+        <script src="widget.js" data-pet="fic-21" data-base=""></script>
+      </div>
+    </aside>
+  </div>
+</div>
+<footer>
+  <p>Demo with fictional pets and simulated payments. Model trained on PetFinder.my Adoption Prediction data (Kaggle); no competition data or photos are included.</p>
+  <p>Code released under the <a href="LICENSE">MIT licence</a>. <a href="index.html">Back to the PawFund demo</a>.</p>
+</footer>
+</body>
+</html>

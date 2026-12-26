@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- PawFund demo. MIT License - Copyright (c) 2026 Kaushik Srinivasan. See LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>PawFund demo - Add a pet</title>
+<meta name="description" content="Score a pet listing's care-funding need in your browser. Demo with fictional pets and simulated payments.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<noscript><div class="noscript">This demo needs JavaScript (all scoring runs in your browser; nothing is sent anywhere). Please enable JavaScript.</div></noscript>
+<header class="site"><div class="wrap">
+  <a class="logo" href="index.html">PawFund <span class="muted small">demo</span></a>
+  <nav class="main" aria-label="Main">
+    <a href="index.html" aria-current="page" data-i18n="nav_add">Add a pet</a>
+    <a href="give.html" data-i18n="nav_give">Give</a>
+    <a href="widget-demo.html" data-i18n="nav_widget">Widget</a>
+  </nav>
+  <div class="lang"><label for="lang" data-i18n="lang">Language</label>
+    <select id="lang"><option value="en">English</option><option value="ms">Bahasa Melayu (key labels)</option></select></div>
+</div></header>
+
+<main id="main" class="wrap">
+  <h1 data-i18n="h_add">Add a pet</h1>
+  <p class="lede">For shelters and rescuers: describe a listing and get an instant, in-browser estimate of how much care funding it may need, a few profile changes the model associates with a faster adoption, a ready-to-edit campaign text and a share card.
+    No account, no upload: everything is computed on this page.</p>
+  <div class="banner info small" role="note"><b>Demo.</b> Pets and shelters in this demo are fictional and payments are simulated. The score is a statistical estimate from historical listings, not a promise about any animal.</div>
+
+  <details class="card"><summary>Try an edge case</summary>
+    <p class="small muted">Press a button to load a tricky input and watch the messages. Nothing breaks and nothing shows NaN.</p>
+    <div class="chips">
+      <button type="button" class="secondary" data-edge="reset">Reset form</button>
+      <button type="button" class="secondary" data-edge="empty">Empty form</button>
+      <button type="button" class="secondary" data-edge="age0">Age 0 months</button>
+      <button type="button" class="secondary" data-edge="age240">Age 240 months</button>
+      <button type="button" class="secondary" data-edge="hugeFee">Huge fee</button>
+      <button type="button" class="secondary" data-edge="badNumber">Invalid numbers</button>
+      <button type="button" class="secondary" data-edge="longText">Very long text</button>
+      <button type="button" class="secondary" data-edge="nonEnglish">Malay / Tamil / Chinese text</button>
+    </div>
+  </details>
+
+  <div class="grid2">
+    <form id="petform" novalidate autocomplete="off" aria-label="Pet listing details">
+      <div id="fields"><p class="muted">Loading the form...</p></div>
+      <fieldset>
+        <legend>Funding assumptions</legend>
+        <p class="small muted"><b data-i18n="assumption">ASSUMPTION</b>: these two numbers are yours to edit; they are not measured data.</p>
+        <div class="row">
+          <div class="field"><label for="cur">Currency</label><select id="cur"></select></div>
+          <div class="field"><label for="perday">Care cost per day (assumption)</label>
+            <input id="perday" type="text" inputmode="decimal" autocomplete="off" aria-describedby="e_perday">
+            <div class="err" id="e_perday" aria-live="polite"></div></div>
+        </div>
+        <p class="small muted">Default RM 6/day is an illustrative figure for food, shelter and routine vet care. No currency conversion is done; the label is just a label.</p>
+      </fieldset>
+      <div class="row"><button type="submit">Update results</button><button type="button" class="secondary" data-edge="reset">Reset form</button></div>
+    </form>
+
+    <section class="sticky" aria-label="Results" aria-live="polite">
+      <div id="results"><div class="banner info">Loading the model...</div></div>
+    </section>
+  </div>
+
+  <section class="card" id="aboutcard" aria-labelledby="about_h">
+    <h2 id="about_h" data-i18n="about_model">About the model</h2>
+    <div id="about">
+      <p>A gradient-boosted tree model (LightGBM, exported to plain JSON and evaluated in this page) was trained on the public PetFinder.my Adoption Prediction listings. It predicts how quickly a listing was adopted (five speed classes, from the same day to 100+ days). The <b>need score</b> is the probability of the slowest class. <b id="modelmeta"></b></p>
+      <p><b>What it can and cannot do.</b> It finds statistical patterns in past listings (for example, photo count, description length, vaccination status). The "profile fixes" re-score the model with one input changed; they show <i>model association, not causal effect</i>.</p>
+      <p><b>No appeal or photo score.</b> Our first design also had a Pawpularity-style "appeal" score from a photo. We checked it and the listing flags alone carry no usable signal for it, so we do not show an appeal score. Photos are not used by the model at all.</p>
+      <p><b>Limits.</b> Trained on Malaysian listings from one period; the daily cost and the days-per-class table are assumptions; the output is an estimate for listings like this one. Validation details (grouped cross-validation, baselines, calibration plot, error analysis) are in the public Kaggle notebook linked from the write-up.</p>
+      <h3>Days per adoption-speed class (ASSUMPTION, editable)</h3>
+      <div id="classdays"></div>
+      <p><button type="button" class="secondary" id="resetdays">Restore default days</button></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site"><div class="wrap">
+  <p>Demo with fictional pets and simulated payments. Model trained on PetFinder.my Adoption Prediction data (Kaggle); no competition data or photos are included.</p>
+  <p>Code released under the <a href="LICENSE">MIT licence</a>. This demo is not affiliated with PetFinder.my.</p>
+</div></footer>
+<script src="engine.js"></script>
+<script src="common.js"></script>
+<script src="add.js"></script>
+</body>
+</html>

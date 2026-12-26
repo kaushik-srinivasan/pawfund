@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.log
+e2e-out/
+scratch/
+data/
+.env

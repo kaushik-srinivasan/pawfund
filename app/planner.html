@@ -1,0 +1,47 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>PawFund | Donation planner</title>
+<style>
+*{box-sizing:border-box}body{max-width:940px;margin:auto;padding:4vw 20px;color:#173c37;background:#faf8f0;font:16px/1.55 system-ui}a{color:#17594e}h1{font: bold clamp(2rem,5vw,3.4rem)/1.1 Georgia;margin:.6em 0 .3em}main{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}form,section{padding:24px;border-radius:18px;background:white}section{background:#143f39;color:white}label,p.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}input,button{font:inherit;color:inherit;border:1px solid #9ab3ab;border-radius:8px;padding:8px;background:white}input{width:34%;min-width:84px}button{cursor:pointer;margin:3px}button:hover,button[aria-pressed=true]{background:#d7f1de}output{display:block;font:bold 2.5rem Georgia;color:#ffdc95;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #70918b;margin:20px 0}small{font-size:.88rem}h2{font-size:1.15rem;margin:0 0 12px}b{font-variant-numeric:tabular-nums} @media(max-width:700px){main{grid-template-columns:1fr}form,section{padding:17px}}
+</style>
+<a href="./">PawFund / Back to demo</a>
+<h1>What reaches shelters?</h1>
+<p>Plan one month of giving per 1,000 active users. Try the assumptions from the cost sheet or enter your own. All amounts are illustrative US dollars. No payments are taken.</p>
+<main>
+<form id="inputs" onsubmit="return false">
+<h2>Donation assumptions</h2>
+<div><button type="button">Low</button><button type="button">Base</button><button type="button">High</button></div>
+<label>Donors (%) <input required type="number" step="any" min="0" max="100" value="1.5"></label>
+<label>Gifts per donor <input required type="number" step="any" min="1" max="100" value="1.3"></label>
+<label>Average gift ($) <input required type="number" step="any" min=".01" max="100000" value="4"></label>
+<hr><h2>Processing and allocation</h2>
+<label>Percentage fee (%) <input required type="number" step="any" min="0" max="100" value="2.9"></label>
+<label>Fixed fee per gift ($) <input required type="number" step="any" min="0" max="100" value=".30"></label>
+<label>Shared pool (%) <input required type="number" step="any" min="0" max="100" value="30"></label>
+</form>
+<section aria-live="polite"><h2>After payment fees</h2>
+<output id="net"></output><div id="lines"></div>
+<hr><small id="note"></small></section></main>
+<h2>How to read the estimate</h2>
+<p>Expected gifts = 1,000 × donor rate × gifts per donor. Fractional counts are monthly averages. Each gift incurs one charge. The pool and named gifts split the proceeds after fees. A separate $1 monthly domain assumption applies at 1,000 users. Shelter labour, refunds, fraud and payout costs are excluded. This projection does not measure donor behaviour.</p>
+<p><a href="../cost_sheet.md">Cost sheet</a> · <a href="give.html">Try simulated giving</a></p>
+<script>
+const fields=Array.from(document.querySelectorAll('input')), buttons=Array.from(document.querySelectorAll('button'));
+const scenarios=[[.5,1,3],[1.5,1.3,4],[3,1.5,5]].map(x=>x.concat([2.9,.3,30]));
+const money=x=>x.toLocaleString('en-US',{style:'currency',currency:'USD'});
+function update(){
+ const v=fields.map(e=>e.valueAsNumber);
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(scenarios[i].every((x,j)=>x===v[j]))));
+ const out=document.querySelector('#net'),lines=document.querySelector('#lines'),note=document.querySelector('#note');
+ lines.replaceChildren();
+ if(!fields.every(e=>e.validity.valid)){out.textContent='Check inputs';note.textContent='Enter a value within each field’s limits. Percentages run from 0 to 100.';return}
+ const [rate,freq,gift,pct,fixed,pool]=v, count=10*rate*freq,gross=count*gift,fees=gross*pct/100+count*fixed;
+ const cents=Math.round((gross-fees+1e-9)*100),share=Math.round(Math.max(0,cents)*pool/100);
+ out.textContent=money(cents/100);
+ for(const [label,value] of [['Expected gifts',+count.toFixed(3)],['Gross gifts',money(gross)],['Processing fees',money(fees)],['Shared pool',money(share/100)],['Named gifts',money((Math.max(0,cents)-share)/100)],['After domain cost',money(cents/100-1)]]){
+ const p=document.createElement('p'),b=document.createElement('b');p.className='row';b.textContent=value;p.append(label,b);lines.append(p)}
+ note.textContent=cents<=0?'No proceeds to allocate. Check gift size and fees.':cents<100?'Proceeds fall short of the assumed domain cost.':'The domain cost is shown separately from the gift split.';
+}
+buttons.forEach((b,i)=>b.onclick=()=>{fields.forEach((e,j)=>e.value=scenarios[i][j]);update()});
+document.querySelector('form').oninput=update;update()
+</script></html>

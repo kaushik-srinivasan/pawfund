@@ -6,6 +6,10 @@ and routes part of each gift to high-need, low-attention pets. The model is a co
 **Live demo:** https://kaushik-srinivasan.github.io/pawfund/app/ - fictional pets; card checkout, receipts and the ledger are SIMULATED (nothing is charged);
 sponsor matching and payout are not built.
 
+**Kaggle notebook:** https://www.kaggle.com/code/kaushikkaushik/pawfund-need-model
+
+**Walkthrough video (3 min or less):** https://youtu.be/gwPmBv46FIk
+
 ## What is here
 | Folder | Contents |
 |---|---|
@@ -22,6 +26,9 @@ python -m http.server 8000      # then open http://127.0.0.1:8000/
 node tests/engine.test.js       # unit tests (no dependencies)
 node tests/e2e_headless.mjs     # end-to-end test (needs Chrome and Python)
 ```
+
+## Donation planning
+[Try the monthly calculator](https://kaushik-srinivasan.github.io/pawfund/app/planner.html) to vary donor response, gift size and fees. All scenarios are illustrative. See notebook section 12 for grouped sensitivity tests.
 
 ## Data
 The competition data is NOT included in this repository and must not be added. The app ships tree parameters, aggregates and 24 invented pets.

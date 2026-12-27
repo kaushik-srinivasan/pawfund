@@ -410,10 +410,25 @@ if (want('xss')) {
 }
 
 /* ================================================================ 5. mobile 360 px */
+if (want('planner')) {
+  section = 'planner'; await goto('planner.html','#net');
+  for (const [i,expected] of ['$13.07','$69.89','$204.98'].entries()) {
+    const value = await ev("document.querySelectorAll('button')["+i+"].click();return document.querySelector('#net').textContent");
+    rec('planner','preset '+i,value===expected,value);
+  }
+  await ev("document.querySelectorAll('button')[1].click()");
+  for (const [i,v,expected] of [[5,100,'$69.89'],[0,0,'$0.00'],[0,101,'Check inputs'],[0,'','Check inputs']]) {
+    const value = await ev("return (()=>{const e=document.querySelectorAll('input')["+i+"];e.value='"+v+"';e.dispatchEvent(new Event('input',{bubbles:true}));return document.querySelector('#net').textContent})()");
+    rec('planner','input '+i+' = '+v,value===expected,value);
+    if(i===5) rec('planner','full pool',await ev("return document.querySelector('#lines p:nth-child(4) b').textContent==='$69.89'"));
+  }
+  sectionClean('planner','planner session');
+}
 if (want('mobile')) {
   section = 'mobile'; await viewport(MOBILE); await resetStorage();
   const overflow = () => ev(`const W=window.innerWidth; const de=document.documentElement; const off=[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect(); return r.width>0 && r.right>W+1 && getComputedStyle(e).position!=='fixed' && !e.closest('.tscroll, canvas, pre')}).slice(0,3).map(e=>e.tagName+'.'+e.className+' right='+Math.round(e.getBoundingClientRect().right)); return {W, sw:de.scrollWidth, bw:document.body.scrollWidth, off}`);
   const mk = async (label, fn, shotName) => { await fn(); await pause(); const o = await overflow(); rec('mobile', `${label}: no horizontal scroll at 360 px`, o.sw <= o.W && o.bw <= o.W + 1, `scrollWidth=${o.sw} innerWidth=${o.W} ${o.off.join(',')}`); await shot(shotName, true); };
+  await mk('planner', () => goto('planner.html', '#net'), '05_mobile_planner');
   await mk('index (default)', () => goto('index.html', '#results .big'), '05_mobile_index');
   await mk('index (very long text edge)', async () => { await openEdgePanel(); await realClick('[data-edge=longText]'); }, '05_mobile_index_longtext');
   await mk('index (Tamil/Malay/Chinese)', async () => { await realClick('[data-edge=nonEnglish]'); }, '05_mobile_index_multilang');

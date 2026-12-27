@@ -736,6 +736,28 @@ Limitations in one place: one platform, Malaysia 2018-19; the outcome label is a
 ''')
 
 # =====================================================================================================================
+md(r'''## 12. How sensitive is targeting to the inputs and the budget?
+
+Repeat the grouped evaluation for each seed. Compare the deployed specification with 60 trees per class, a binary long-stay classifier, and a version excluding the transductive listing count. Each fold holds out whole rescuers. The last two columns give the share of actual long stays among the highest raw risks at two coverage levels. Min and max show seed variation, not confidence bounds. Brier uses raw probabilities. This is a ranking exercise before the app applies costs, views and unmet need.
+
+The compact specification averaged 0.7565 AUC in the audit versus 0.7390 without the count. A newly onboarded shelter may report a different count from the historical snapshot. Validate that field prospectively. The binary variant cannot estimate the five duration probabilities used for care days. For a live pilot, randomize eligible visitors between direct giving and an optional shared pool. Compare net receipts per eligible visitor after refunds and fees, and track how much reaches low-view pets by species. Stop for any unreconciled payout.''')
+code(r'''audit_rows=[]
+for seed in SEEDS:
+ for name,X in [('compact',Xc),('without_counts',Xc.iloc[:,:-1]),('binary',Xc),('small',Xc)]:
+    pred=np.zeros(len(y))
+    for i,j in StratifiedGroupKFold(K,shuffle=True,random_state=seed).split(X,y,groups):
+        assert not set(groups[i]).intersection(groups[j])
+        params=PARAMS.copy()
+        target=y
+        if name=='binary':
+            params.update(objective='binary',num_class=1)
+            target=(y==4).astype(int)
+        if name=='small':params.update(n_estimators=60)
+        pred[j]=lgb.LGBMClassifier(**params,random_state=seed).fit(X.values[i],target[i]).predict_proba(X.values[j])[:,-1]
+    z=(y==4)
+    audit_rows.append(dict(seed=seed,model=name,auc=roc_auc_score(z,pred),brier=np.mean((pred-z)**2),**{'top'+str(k):z[np.argsort(-pred,kind='stable')[:round(len(y)*k/100)]].mean() for k in [10,20]}))
+    print(audit_rows[-1],flush=True)
+display(pd.DataFrame(audit_rows).groupby('model')[['auc','brier','top10','top20']].agg(['mean','min','max']).round(5))''')
 nb = {"cells": CELLS, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                                     "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pawfund_model.ipynb')
